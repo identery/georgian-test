@@ -71,20 +71,31 @@
   .tile .t1, .tile .t2 { display: block; }
   .tile .t1 { font-weight: 650; font-size: 17px; }
   .tile .t2 { color: var(--muted); font-size: 14px; }
-  .tile .best { flex: none; font-size: 13px; color: var(--muted); text-align: right; }
-  .tile .best b { display: block; font-size: 17px; color: var(--ink); }
   .tile.resume { border-color: var(--accent); border-width: 2px; }
   .tile.resume .num { background: transparent; color: var(--accent); border: 2px solid var(--accent); font-size: 22px; }
   .tile[disabled] { opacity: .45; cursor: default; }
-  .chips { display: flex; gap: 8px; margin: -2px 0 10px 60px; }
-  .chip {
-    flex: 1; padding: 10px 0; border-radius: 999px; border: 1px solid var(--line);
-    background: var(--card); font-weight: 600; font-size: 15px; cursor: pointer;
-  }
-  .chip:active { background: var(--line); }
   .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px;
     background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
   .toggle input { width: 22px; height: 22px; accent-color: var(--accent); }
+  /* Блоки */
+  .sec-row { display: flex; align-items: baseline; justify-content: space-between; }
+  .sec-row .linkbtn { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 15px; padding: 4px; }
+  .blocks { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .blk { display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; border-top: 1px solid var(--line); }
+  .blk:first-child { border-top: none; }
+  .blk input { position: absolute; opacity: 0; pointer-events: none; }
+  .blk .box { flex: none; width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--line); display: grid; place-items: center; color: transparent; font-weight: 800; font-size: 16px; }
+  .blk input:checked + .box { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .blk .code { flex: none; width: 44px; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .blk .txt { flex: 1; min-width: 0; }
+  .blk .t1 { display: block; font-size: 16px; font-weight: 600; line-height: 1.3; }
+  .blk .t2 { display: block; font-size: 13px; color: var(--muted); }
+  .blk .err { flex: none; font-size: 13px; font-weight: 650; color: var(--bad); background: var(--bad-bg); border-radius: 99px; padding: 2px 8px; }
+  .blk.mod-start { border-top: 6px solid var(--bg); }
+  .gobar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--card); border-top: 1px solid var(--line);
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .gobar .primary { display: block; max-width: 528px; margin: 0 auto; }
+  .primary[disabled] { opacity: .4; }
   .foot { margin-top: 26px; color: var(--muted); font-size: 13px; text-align: center; }
   .linkbtn { background: none; border: none; color: var(--muted); text-decoration: underline; padding: 8px; cursor: pointer; font-size: 13px; }
 
@@ -168,34 +179,11 @@
 
   <div id="resumeBox"></div>
 
-  <div class="section-label">Модули</div>
-  <button class="tile" data-mode="I">
-    <span class="num">I</span>
-    <span class="txt"><span class="t1">Модуль I</span><span class="t2">Грамматика · 80 вопросов</span></span>
-    <span class="best" data-best="I"></span>
-  </button>
-  <button class="tile" data-mode="II">
-    <span class="num">II</span>
-    <span class="txt"><span class="t1">Модуль II</span><span class="t2">Слова и фразы · 60 вопросов</span></span>
-    <span class="best" data-best="II"></span>
-  </button>
-  <button class="tile" data-mode="III">
-    <span class="num">III</span>
-    <span class="txt"><span class="t1">Модуль III</span><span class="t2">Чтение и понимание · 60 вопросов</span></span>
-    <span class="best" data-best="III"></span>
-  </button>
-
-  <div class="section-label">Вперемешку из всех модулей</div>
-  <div class="tile" style="cursor:default">
-    <span class="num">🔀</span>
-    <span class="txt"><span class="t1">Все вопросы вперемешку</span><span class="t2">Сколько вопросов?</span></span>
-    <span class="best" data-best="mix"></span>
+  <div class="sec-row">
+    <div class="section-label">Блоки по 20 вопросов</div>
+    <button class="linkbtn" id="toggleAll">Выбрать все</button>
   </div>
-  <div class="chips">
-    <button class="chip" data-mix="20">20</button>
-    <button class="chip" data-mix="50">50</button>
-    <button class="chip" data-mix="200">Все 200</button>
-  </div>
+  <div class="blocks" id="blocks"></div>
 
   <div class="section-label">Повторение</div>
   <button class="tile" id="wrongTile" data-mode="wrong">
@@ -205,7 +193,7 @@
 
   <div class="section-label">Настройки</div>
   <label class="toggle">
-    <span>Модули — в случайном порядке</span>
+    <span>Вопросы вперемешку</span>
     <input type="checkbox" id="shuffleToggle">
   </label>
 
@@ -213,6 +201,7 @@
     Прогресс сохраняется на телефоне.<br>
     <button class="linkbtn" id="resetAll">Сбросить всю статистику</button>
   </div>
+  <div class="gobar" id="gobar"><button class="primary" id="goBtn">Решить выбранные</button></div>
 </main>
 
 <!-- Вопрос -->
@@ -263,13 +252,28 @@
 (() => {
   const LETTERS = ['ა', 'ბ', 'გ', 'დ'];
   const MODE_NAMES = { I: 'Модуль I', II: 'Модуль II', III: 'Модуль III', mix: 'Вперемешку', wrong: 'Работа над ошибками' };
+  const BLOCKS = [
+    ['I.1', 'Пропущенное слово, замена подчёркнутого'],
+    ['I.2', 'Закончить предложение, пропуск'],
+    ['I.3', 'Пропущенное слово в диалоге'],
+    ['I.4', 'Одно или два пропущенных слова'],
+    ['II.1', 'Какая связь неверная'],
+    ['II.2', 'Фразы для разных ситуаций'],
+    ['II.3', 'Закончить предложение'],
+    ['III.1', 'Что значит объявление'],
+    ['III.2', 'Где и с кем идёт разговор'],
+    ['III.3', 'Текст: что ему соответствует'],
+  ];
+  const blockOf = q => q.code.split('.').slice(0, 2).join('.');
+  const titleOf = s => s.title || MODE_NAMES[s.mode];
   const KEY = 'geo-test-v1';
   const byN = new Map(QUESTIONS.map(q => [q[0], { n: q[0], code: q[1], q: q[2], body: q[3], opts: q[4], a: q[5] }]));
 
   // ---------- хранилище ----------
   let store;
   try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { store = {}; }
-  store.best ??= {}; store.wrong ??= []; store.shuffle ??= false; store.session ??= null;
+  store.wrong ??= []; store.session ??= null;
+  store.mixed ??= true; store.picked ??= [];
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
 
   // ---------- утилиты ----------
@@ -284,39 +288,59 @@
 
   // ---------- меню ----------
   function renderHome() {
-    for (const el of document.querySelectorAll('[data-best]')) {
-      const b = store.best[el.dataset.best];
-      el.innerHTML = b ? `Лучший<b>${Math.round(b.ok / b.total * 100)}%</b>` : '';
-    }
     const w = store.wrong.length;
     $('wrongInfo').innerHTML = w ? `${w} ${plural(w, 'вопрос', 'вопроса', 'вопросов')} с ошибками` : 'Пока ошибок нет';
     $('wrongTile').disabled = !w;
-    $('shuffleToggle').checked = store.shuffle;
+    $('shuffleToggle').checked = store.mixed;
+    renderBlocks();
 
     const s = store.session, box = $('resumeBox');
     if (s && s.i < s.ids.length) {
       box.innerHTML = `<div class="section-label">Незаконченный тест</div>
         <button class="tile resume" id="resumeBtn"><span class="num">▶</span>
-        <span class="txt"><span class="t1">Продолжить: ${MODE_NAMES[s.mode]}</span>
+        <span class="txt"><span class="t1">Продолжить: ${titleOf(s)}</span>
         <span class="t2">Вопрос ${s.i + 1} из ${s.ids.length} · ✓ ${s.ok} ✗ ${s.bad}</span></span></button>`;
       $('resumeBtn').onclick = () => { show('quiz'); renderQuestion(); };
     } else box.innerHTML = '';
     show('home');
   }
 
-  function start(mode, size) {
+  function renderBlocks() {
+    const errs = {};
+    for (const n of store.wrong) { const k = blockOf(byN.get(n)); errs[k] = (errs[k] || 0) + 1; }
+    $('blocks').innerHTML = BLOCKS.map(([code, name], i) => {
+      const from = i * 20 + 1, e = errs[code];
+      const modStart = i > 0 && code.split('.')[0] !== BLOCKS[i - 1][0].split('.')[0];
+      return `<label class="blk${modStart ? ' mod-start' : ''}">
+        <input type="checkbox" value="${code}"${store.picked.includes(code) ? ' checked' : ''}><span class="box">✓</span>
+        <span class="code">${code}</span>
+        <span class="txt"><span class="t1">${name}</span><span class="t2">Вопросы ${from}–${from + 19}</span></span>
+        ${e ? `<span class="err">✗ ${e}</span>` : ''}</label>`;
+    }).join('');
+    updateGo();
+  }
+
+  function updateGo() {
+    const k = store.picked.length, n = k * 20;
+    $('goBtn').disabled = !k;
+    $('goBtn').textContent = k ? `Решить выбранные · ${n} ${plural(n, 'вопрос', 'вопроса', 'вопросов')}` : 'Отметьте блоки галочками';
+    $('toggleAll').textContent = k === BLOCKS.length ? 'Снять все' : 'Выбрать все';
+  }
+
+  function start(mode) {
     const s = store.session;
     if (s && s.i > 0 && s.i < s.ids.length &&
-        !confirm(`Незаконченный тест (${MODE_NAMES[s.mode]}, ${s.i} из ${s.ids.length}) будет сброшен. Начать новый?`)) return;
-    let ids;
-    if (mode === 'mix') ids = shuffle([...byN.keys()]).slice(0, size);
-    else if (mode === 'wrong') ids = shuffle(store.wrong);
+        !confirm(`Незаконченный тест (${titleOf(s)}, ${s.i} из ${s.ids.length}) будет сброшен. Начать новый?`)) return;
+    let ids, title;
+    if (mode === 'wrong') { ids = shuffle(store.wrong); title = MODE_NAMES.wrong; }
     else {
-      ids = [...byN.values()].filter(q => q.code.split('.')[0] === mode).map(q => q.n);
-      if (store.shuffle) ids = shuffle(ids);
+      const picked = BLOCKS.map(b => b[0]).filter(c => store.picked.includes(c));
+      ids = [...byN.values()].filter(q => picked.includes(blockOf(q))).map(q => q.n);
+      if (store.mixed) ids = shuffle(ids);
+      title = picked.length === BLOCKS.length ? 'Все блоки' : (picked.length > 1 ? 'Блоки ' : 'Блок ') + picked.join(', ');
     }
     if (!ids.length) return;
-    store.session = { mode, ids, i: 0, ok: 0, bad: 0, picks: {}, answered: false };
+    store.session = { mode, title, ids, i: 0, ok: 0, bad: 0, picks: {}, answered: false };
     save(); show('quiz'); renderQuestion();
   }
 
@@ -382,12 +406,7 @@
   function finish() {
     const s = store.session, total = s.ids.length, pct = Math.round(s.ok / total * 100);
     $('dock').classList.remove('show');
-    const bestKey = s.mode === 'wrong' ? null : s.mode;
-    if (bestKey) {
-      const prev = store.best[bestKey];
-      if (!prev || s.ok / total > prev.ok / prev.total) store.best[bestKey] = { ok: s.ok, total };
-    }
-    $('resTitle').textContent = `${MODE_NAMES[s.mode]} — итог`;
+    $('resTitle').textContent = `${titleOf(s)} — итог`;
     $('resBig').innerHTML = `${s.ok}<small> из ${total}</small>`;
     $('resPct').textContent = `${pct}% правильных` + (pct === 100 ? ' — идеально!' : pct >= 80 ? ' — отлично!' : pct >= 60 ? ' — хорошо' : ' — нужно повторить');
     $('resOk').textContent = s.ok; $('resBad').textContent = s.bad;
@@ -403,7 +422,7 @@
         <div class="row c">✓ Правильно: ${LETTERS[q.a]}) ${rich(q.opts[q.a])}</div></div>`;
     }).join('');
     $('retryWrong').onclick = () => {
-      store.session = { mode: 'wrong', ids: shuffle(missed), i: 0, ok: 0, bad: 0, picks: {}, answered: false };
+      store.session = { mode: 'wrong', title: 'Повтор ошибок', ids: shuffle(missed), i: 0, ok: 0, bad: 0, picks: {}, answered: false };
       save(); show('quiz'); renderQuestion();
     };
     save();
@@ -412,15 +431,21 @@
 
   // ---------- события ----------
   document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => start(b.dataset.mode));
-  document.querySelectorAll('[data-mix]').forEach(b => b.onclick = () => start('mix', +b.dataset.mix));
+  $('goBtn').onclick = () => start('blocks');
+  $('blocks').addEventListener('change', e => {
+    store.picked = [...$('blocks').querySelectorAll('input:checked')].map(i => i.value); save(); updateGo();
+  });
+  $('toggleAll').onclick = () => {
+    store.picked = store.picked.length === BLOCKS.length ? [] : BLOCKS.map(b => b[0]); save(); renderBlocks();
+  };
   $('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b && !b.disabled) answer(+b.dataset.k); });
   $('nextBtn').onclick = next;
   $('quitBtn').onclick = () => { $('dock').classList.remove('show'); renderHome(); };
   $('toMenu').onclick = renderHome;
-  $('shuffleToggle').onchange = e => { store.shuffle = e.target.checked; save(); };
+  $('shuffleToggle').onchange = e => { store.mixed = e.target.checked; save(); };
   $('resetAll').onclick = () => {
-    if (confirm('Удалить лучшие результаты, список ошибок и незаконченный тест?')) {
-      store = { best: {}, wrong: [], shuffle: store.shuffle, session: null }; save(); renderHome();
+    if (confirm('Удалить список ошибок и незаконченный тест?')) {
+      store = { wrong: [], mixed: store.mixed, picked: store.picked, session: null }; save(); renderHome();
     }
   };
 
@@ -429,7 +454,12 @@
   if (s0 && s0.i >= s0.ids.length) store.session = null;
   renderHome();
 
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) {
+    // когда приходит новая версия — сразу перезагружаемся в неё
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) location.reload(); });
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
 })();
 </script>
 </body>

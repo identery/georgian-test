@@ -1,5 +1,5 @@
 // Кэширует приложение при первом открытии, дальше работает без интернета.
-const CACHE = 'geo-test-v1';
+const CACHE = 'geo-test-v2';
 const FILES = ['./', 'index.html', 'data.js', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
