@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Грузинский язык — тест</title>
+<meta name="theme-color" content="#b22234">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ქართული тест">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root {
+    --bg: #f6f3ee;
+    --card: #ffffff;
+    --ink: #1d1b19;
+    --muted: #6f6a63;
+    --line: #e4ded5;
+    --accent: #b22234;
+    --accent-ink: #ffffff;
+    --ok: #1f7a46;
+    --ok-bg: #e3f3e9;
+    --bad: #b3261e;
+    --bad-bg: #fbe5e3;
+    --radius: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141312;
+      --card: #1f1d1b;
+      --ink: #f1ede7;
+      --muted: #a39d94;
+      --line: #34302c;
+      --accent: #d84a5c;
+      --ok: #5cc98a;
+      --ok-bg: #173523;
+      --bad: #ff8a80;
+      --bad-bg: #3d1a17;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: -apple-system, "SF Pro Text", "Helvetica Neue", "Noto Sans Georgian", system-ui, sans-serif;
+    font-size: 17px; line-height: 1.45;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    -webkit-text-size-adjust: 100%;
+  }
+  button { font: inherit; color: inherit; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 16px 16px 120px; }
+  .hidden { display: none !important; }
+
+  /* Home */
+  .hero { padding: 18px 4px 10px; }
+  .hero h1 { margin: 0; font-size: 28px; line-height: 1.15; letter-spacing: -0.01em; }
+  .hero p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+  .section-label { margin: 22px 4px 8px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .tile {
+    display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px; margin-bottom: 10px; cursor: pointer;
+  }
+  .tile:active { transform: scale(.985); }
+  .tile .num {
+    flex: none; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center;
+    background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 18px;
+  }
+  .tile .txt { flex: 1; min-width: 0; }
+  .tile .t1, .tile .t2 { display: block; }
+  .tile .t1 { font-weight: 650; font-size: 17px; }
+  .tile .t2 { color: var(--muted); font-size: 14px; }
+  .tile .best { flex: none; font-size: 13px; color: var(--muted); text-align: right; }
+  .tile .best b { display: block; font-size: 17px; color: var(--ink); }
+  .tile.resume { border-color: var(--accent); border-width: 2px; }
+  .tile.resume .num { background: transparent; color: var(--accent); border: 2px solid var(--accent); font-size: 22px; }
+  .tile[disabled] { opacity: .45; cursor: default; }
+  .chips { display: flex; gap: 8px; margin: -2px 0 10px 60px; }
+  .chip {
+    flex: 1; padding: 10px 0; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--card); font-weight: 600; font-size: 15px; cursor: pointer;
+  }
+  .chip:active { background: var(--line); }
+  .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .toggle input { width: 22px; height: 22px; accent-color: var(--accent); }
+  .foot { margin-top: 26px; color: var(--muted); font-size: 13px; text-align: center; }
+  .linkbtn { background: none; border: none; color: var(--muted); text-decoration: underline; padding: 8px; cursor: pointer; font-size: 13px; }
+
+  /* Quiz */
+  .bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 0 8px; }
+  .bar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .back { background: none; border: none; padding: 6px 2px; font-size: 16px; color: var(--accent); cursor: pointer; font-weight: 600; }
+  .count { font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .score { font-size: 15px; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .score .g { color: var(--ok); } .score .r { color: var(--bad); margin-left: 8px; }
+  .progress { height: 5px; background: var(--line); border-radius: 99px; margin-top: 8px; overflow: hidden; }
+  .progress > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .25s; }
+  .qcard { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 16px; margin-top: 10px; }
+  .qcode { font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+  .qtext { font-size: 19px; font-weight: 650; line-height: 1.4; }
+  .qbody { margin-top: 12px; font-size: 18px; line-height: 1.55; padding: 12px 14px; border-radius: 12px; background: var(--bg); }
+  .qbody u, .qtext u { text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--accent); }
+  .opts { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left;
+    background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 14px; cursor: pointer;
+    font-size: 18px; line-height: 1.4; min-height: 56px;
+  }
+  .opt .l { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); font-weight: 700; font-size: 16px; }
+  .opt .v { padding-top: 2px; }
+  .opt:not([disabled]):active { border-color: var(--accent); }
+  .opt[disabled] { cursor: default; }
+  .opt.ok { border-color: var(--ok); background: var(--ok-bg); }
+  .opt.ok .l { background: var(--ok); color: #fff; }
+  .opt.bad { border-color: var(--bad); background: var(--bad-bg); }
+  .opt.bad .l { background: var(--bad); color: #fff; }
+  .opt.dim { opacity: .55; }
+
+  .dock {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    background: var(--card); border-top: 1px solid var(--line);
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    transform: translateY(110%); transition: transform .2s ease-out;
+  }
+  .dock.show { transform: none; }
+  .dock-in { max-width: 560px; margin: 0 auto; }
+  .verdict { font-size: 20px; font-weight: 750; margin-bottom: 2px; }
+  .verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+  .hint { color: var(--muted); font-size: 15px; margin-bottom: 10px; }
+  .primary {
+    width: 100%; border: none; border-radius: 14px; padding: 16px; font-size: 18px; font-weight: 700;
+    background: var(--accent); color: var(--accent-ink); cursor: pointer;
+  }
+  .primary:active { filter: brightness(.92); }
+  .secondary {
+    width: 100%; border: 1px solid var(--line); border-radius: 14px; padding: 15px; font-size: 17px; font-weight: 600;
+    background: var(--card); cursor: pointer; margin-top: 10px;
+  }
+
+  /* Results */
+  .res-head { text-align: center; padding: 26px 0 8px; }
+  .res-title { color: var(--muted); font-size: 15px; }
+  .res-big { font-size: 56px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .res-big small { font-size: 26px; color: var(--muted); font-weight: 600; }
+  .res-pct { font-size: 18px; font-weight: 650; margin-top: 4px; }
+  .res-split { display: flex; gap: 10px; margin: 18px 0 6px; }
+  .res-split div { flex: 1; border-radius: 14px; padding: 12px; text-align: center; font-weight: 650; }
+  .res-split .a { background: var(--ok-bg); color: var(--ok); }
+  .res-split .b { background: var(--bad-bg); color: var(--bad); }
+  .res-split b { display: block; font-size: 28px; }
+  .mist { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+  .mist .qtext { font-size: 16px; }
+  .mist .qbody { font-size: 15px; margin-top: 8px; padding: 8px 10px; }
+  .mist .row { margin-top: 8px; font-size: 16px; }
+  .mist .row.y { color: var(--bad); } .mist .row.c { color: var(--ok); font-weight: 650; }
+</style>
+</head>
+<body>
+
+<!-- Главное меню -->
+<main id="home" class="wrap">
+  <div class="hero">
+    <h1>Тест по грузинскому языку</h1>
+    <p>200 вопросов для экзамена на гражданство. Работает без интернета.</p>
+  </div>
+
+  <div id="resumeBox"></div>
+
+  <div class="section-label">Модули</div>
+  <button class="tile" data-mode="I">
+    <span class="num">I</span>
+    <span class="txt"><span class="t1">Модуль I</span><span class="t2">Грамматика · 80 вопросов</span></span>
+    <span class="best" data-best="I"></span>
+  </button>
+  <button class="tile" data-mode="II">
+    <span class="num">II</span>
+    <span class="txt"><span class="t1">Модуль II</span><span class="t2">Слова и фразы · 60 вопросов</span></span>
+    <span class="best" data-best="II"></span>
+  </button>
+  <button class="tile" data-mode="III">
+    <span class="num">III</span>
+    <span class="txt"><span class="t1">Модуль III</span><span class="t2">Чтение и понимание · 60 вопросов</span></span>
+    <span class="best" data-best="III"></span>
+  </button>
+
+  <div class="section-label">Вперемешку из всех модулей</div>
+  <div class="tile" style="cursor:default">
+    <span class="num">🔀</span>
+    <span class="txt"><span class="t1">Все вопросы вперемешку</span><span class="t2">Сколько вопросов?</span></span>
+    <span class="best" data-best="mix"></span>
+  </div>
+  <div class="chips">
+    <button class="chip" data-mix="20">20</button>
+    <button class="chip" data-mix="50">50</button>
+    <button class="chip" data-mix="200">Все 200</button>
+  </div>
+
+  <div class="section-label">Повторение</div>
+  <button class="tile" id="wrongTile" data-mode="wrong">
+    <span class="num">✗</span>
+    <span class="txt"><span class="t1">Работа над ошибками</span><span class="t2" id="wrongInfo"></span></span>
+  </button>
+
+  <div class="section-label">Настройки</div>
+  <label class="toggle">
+    <span>Модули — в случайном порядке</span>
+    <input type="checkbox" id="shuffleToggle">
+  </label>
+
+  <div class="foot">
+    Прогресс сохраняется на телефоне.<br>
+    <button class="linkbtn" id="resetAll">Сбросить всю статистику</button>
+  </div>
+</main>
+
+<!-- Вопрос -->
+<main id="quiz" class="wrap hidden">
+  <div class="bar">
+    <div class="bar-row">
+      <button class="back" id="quitBtn">‹ Меню</button>
+      <span class="count" id="count"></span>
+      <span class="score"><span class="g" id="sOk">✓ 0</span><span class="r" id="sBad">✗ 0</span></span>
+    </div>
+    <div class="progress"><i id="prog"></i></div>
+  </div>
+  <div class="qcard">
+    <div class="qcode" id="qcode"></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="qbody" id="qbody"></div>
+    <div class="opts" id="opts"></div>
+  </div>
+</main>
+
+<div class="dock" id="dock">
+  <div class="dock-in">
+    <div class="verdict" id="verdict"></div>
+    <div class="hint" id="hint"></div>
+    <button class="primary" id="nextBtn">Далее</button>
+  </div>
+</div>
+
+<!-- Итог -->
+<main id="result" class="wrap hidden">
+  <div class="res-head">
+    <div class="res-title" id="resTitle"></div>
+    <div class="res-big" id="resBig"></div>
+    <div class="res-pct" id="resPct"></div>
+  </div>
+  <div class="res-split">
+    <div class="a"><b id="resOk"></b>верно</div>
+    <div class="b"><b id="resBad"></b>неверно</div>
+  </div>
+  <button class="primary" id="retryWrong">Повторить ошибки</button>
+  <button class="secondary" id="toMenu">В меню</button>
+  <div class="section-label" id="mistLabel">Ошибки</div>
+  <div id="mistList"></div>
+</main>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const LETTERS = ['ა', 'ბ', 'გ', 'დ'];
+  const MODE_NAMES = { I: 'Модуль I', II: 'Модуль II', III: 'Модуль III', mix: 'Вперемешку', wrong: 'Работа над ошибками' };
+  const KEY = 'geo-test-v1';
+  const byN = new Map(QUESTIONS.map(q => [q[0], { n: q[0], code: q[1], q: q[2], body: q[3], opts: q[4], a: q[5] }]));
+
+  // ---------- хранилище ----------
+  let store;
+  try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { store = {}; }
+  store.best ??= {}; store.wrong ??= []; store.shuffle ??= false; store.session ??= null;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
+
+  // ---------- утилиты ----------
+  const $ = id => document.getElementById(id);
+  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // в данных встречаются только <u> и <br>; всё остальное экранируем
+  const rich = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/&lt;(\/?)u&gt;/g, '<$1u>').replace(/&lt;br\s*\/?&gt;/g, '<br>');
+  const plural = (n, one, few, many) => { const m10 = n % 10, m100 = n % 100;
+    return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many; };
+  const show = id => { ['home', 'quiz', 'result'].forEach(s => $(s).classList.toggle('hidden', s !== id)); window.scrollTo(0, 0); };
+
+  // ---------- меню ----------
+  function renderHome() {
+    for (const el of document.querySelectorAll('[data-best]')) {
+      const b = store.best[el.dataset.best];
+      el.innerHTML = b ? `Лучший<b>${Math.round(b.ok / b.total * 100)}%</b>` : '';
+    }
+    const w = store.wrong.length;
+    $('wrongInfo').innerHTML = w ? `${w} ${plural(w, 'вопрос', 'вопроса', 'вопросов')} с ошибками` : 'Пока ошибок нет';
+    $('wrongTile').disabled = !w;
+    $('shuffleToggle').checked = store.shuffle;
+
+    const s = store.session, box = $('resumeBox');
+    if (s && s.i < s.ids.length) {
+      box.innerHTML = `<div class="section-label">Незаконченный тест</div>
+        <button class="tile resume" id="resumeBtn"><span class="num">▶</span>
+        <span class="txt"><span class="t1">Продолжить: ${MODE_NAMES[s.mode]}</span>
+        <span class="t2">Вопрос ${s.i + 1} из ${s.ids.length} · ✓ ${s.ok} ✗ ${s.bad}</span></span></button>`;
+      $('resumeBtn').onclick = () => { show('quiz'); renderQuestion(); };
+    } else box.innerHTML = '';
+    show('home');
+  }
+
+  function start(mode, size) {
+    const s = store.session;
+    if (s && s.i > 0 && s.i < s.ids.length &&
+        !confirm(`Незаконченный тест (${MODE_NAMES[s.mode]}, ${s.i} из ${s.ids.length}) будет сброшен. Начать новый?`)) return;
+    let ids;
+    if (mode === 'mix') ids = shuffle([...byN.keys()]).slice(0, size);
+    else if (mode === 'wrong') ids = shuffle(store.wrong);
+    else {
+      ids = [...byN.values()].filter(q => q.code.split('.')[0] === mode).map(q => q.n);
+      if (store.shuffle) ids = shuffle(ids);
+    }
+    if (!ids.length) return;
+    store.session = { mode, ids, i: 0, ok: 0, bad: 0, picks: {}, answered: false };
+    save(); show('quiz'); renderQuestion();
+  }
+
+  // ---------- вопрос ----------
+  function renderQuestion() {
+    const s = store.session, q = byN.get(s.ids[s.i]);
+    $('count').textContent = `${s.i + 1} / ${s.ids.length}`;
+    $('sOk').textContent = `✓ ${s.ok}`; $('sBad').textContent = `✗ ${s.bad}`;
+    $('prog').style.width = `${(s.i / s.ids.length) * 100}%`;
+    $('qcode').textContent = `Вопрос ${q.code}`;
+    $('qtext').innerHTML = rich(q.q);
+    $('qbody').innerHTML = rich(q.body);
+    $('qbody').classList.toggle('hidden', !q.body);
+    $('opts').innerHTML = q.opts.map((o, k) =>
+      `<button class="opt" data-k="${k}"><span class="l">${LETTERS[k]}</span><span class="v">${rich(o)}</span></button>`).join('');
+    $('dock').classList.remove('show');
+    window.scrollTo(0, 0);
+    // если вышли из приложения сразу после ответа — показываем ответ снова
+    if (s.answered) paintAnswer(q, s.picks[q.n]);
+  }
+
+  function answer(k) {
+    const s = store.session;
+    if (s.answered) return;
+    const q = byN.get(s.ids[s.i]);
+    const right = k === q.a;
+    s.answered = true; s.picks[q.n] = k;
+    if (right) { s.ok++; store.wrong = store.wrong.filter(n => n !== q.n); }
+    else { s.bad++; if (!store.wrong.includes(q.n)) store.wrong.push(q.n); }
+    save();
+    $('sOk').textContent = `✓ ${s.ok}`; $('sBad').textContent = `✗ ${s.bad}`;
+    paintAnswer(q, k);
+  }
+
+  function paintAnswer(q, k) {
+    const right = k === q.a;
+    for (const b of $('opts').children) {
+      const j = +b.dataset.k;
+      b.disabled = true;
+      if (j === q.a) b.classList.add('ok');
+      else if (j === k) b.classList.add('bad');
+      else b.classList.add('dim');
+    }
+    $('verdict').textContent = right ? '✓ Верно!' : '✗ Неверно';
+    $('verdict').className = 'verdict ' + (right ? 'ok' : 'bad');
+    $('hint').innerHTML = right ? '' : `Правильный ответ: <b>${LETTERS[q.a]}) ${rich(q.opts[q.a])}</b>`;
+    $('hint').classList.toggle('hidden', right);
+    const s = store.session;
+    $('nextBtn').textContent = s.i + 1 < s.ids.length ? 'Следующий вопрос →' : 'Показать итог';
+    $('dock').classList.add('show');
+    // чтобы панель снизу не закрывала варианты
+    document.querySelector('#quiz').style.paddingBottom = ($('dock').offsetHeight + 24) + 'px';
+  }
+
+  function next() {
+    const s = store.session;
+    s.i++; s.answered = false; save();
+    if (s.i < s.ids.length) renderQuestion();
+    else finish();
+  }
+
+  // ---------- итог ----------
+  function finish() {
+    const s = store.session, total = s.ids.length, pct = Math.round(s.ok / total * 100);
+    $('dock').classList.remove('show');
+    const bestKey = s.mode === 'wrong' ? null : s.mode;
+    if (bestKey) {
+      const prev = store.best[bestKey];
+      if (!prev || s.ok / total > prev.ok / prev.total) store.best[bestKey] = { ok: s.ok, total };
+    }
+    $('resTitle').textContent = `${MODE_NAMES[s.mode]} — итог`;
+    $('resBig').innerHTML = `${s.ok}<small> из ${total}</small>`;
+    $('resPct').textContent = `${pct}% правильных` + (pct === 100 ? ' — идеально!' : pct >= 80 ? ' — отлично!' : pct >= 60 ? ' — хорошо' : ' — нужно повторить');
+    $('resOk').textContent = s.ok; $('resBad').textContent = s.bad;
+
+    const missed = s.ids.filter(n => s.picks[n] !== undefined && s.picks[n] !== byN.get(n).a);
+    $('retryWrong').classList.toggle('hidden', !missed.length);
+    $('mistLabel').classList.toggle('hidden', !missed.length);
+    $('mistList').innerHTML = missed.map(n => {
+      const q = byN.get(n), y = s.picks[n];
+      return `<div class="mist"><div class="qcode">Вопрос ${q.code}</div><div class="qtext">${rich(q.q)}</div>
+        ${q.body ? `<div class="qbody">${rich(q.body)}</div>` : ''}
+        <div class="row y">✗ Ваш ответ: ${LETTERS[y]}) ${rich(q.opts[y])}</div>
+        <div class="row c">✓ Правильно: ${LETTERS[q.a]}) ${rich(q.opts[q.a])}</div></div>`;
+    }).join('');
+    $('retryWrong').onclick = () => {
+      store.session = { mode: 'wrong', ids: shuffle(missed), i: 0, ok: 0, bad: 0, picks: {}, answered: false };
+      save(); show('quiz'); renderQuestion();
+    };
+    save();
+    show('result');
+  }
+
+  // ---------- события ----------
+  document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => start(b.dataset.mode));
+  document.querySelectorAll('[data-mix]').forEach(b => b.onclick = () => start('mix', +b.dataset.mix));
+  $('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b && !b.disabled) answer(+b.dataset.k); });
+  $('nextBtn').onclick = next;
+  $('quitBtn').onclick = () => { $('dock').classList.remove('show'); renderHome(); };
+  $('toMenu').onclick = renderHome;
+  $('shuffleToggle').onchange = e => { store.shuffle = e.target.checked; save(); };
+  $('resetAll').onclick = () => {
+    if (confirm('Удалить лучшие результаты, список ошибок и незаконченный тест?')) {
+      store = { best: {}, wrong: [], shuffle: store.shuffle, session: null }; save(); renderHome();
+    }
+  };
+
+  // законченный тест не предлагаем продолжить
+  const s0 = store.session;
+  if (s0 && s0.i >= s0.ids.length) store.session = null;
+  renderHome();
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
