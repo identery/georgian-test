@@ -73,6 +73,10 @@
   .tile .t2 { color: var(--muted); font-size: 14px; }
   .tile.resume { border-color: var(--accent); border-width: 2px; }
   .tile.resume .num { background: transparent; color: var(--accent); border: 2px solid var(--accent); font-size: 22px; }
+  .tile.exam { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); padding: 20px 16px; margin: 12px 0 0; }
+  .tile.exam .num { background: var(--accent-ink); color: var(--accent); }
+  .tile.exam .t1 { font-size: 21px; font-weight: 750; }
+  .tile.exam .t2 { color: inherit; font-size: 15px; }
   .tile[disabled] { opacity: .45; cursor: default; }
   .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px;
     background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
@@ -123,6 +127,8 @@
   .opt .v { padding-top: 2px; }
   .opt:not([disabled]):active { border-color: var(--accent); }
   .opt[disabled] { cursor: default; }
+  .opt.sel { border-color: var(--accent); }
+  .opt.sel .l { background: var(--accent); color: var(--accent-ink); }
   .opt.ok { border-color: var(--ok); background: var(--ok-bg); }
   .opt.ok .l { background: var(--ok); color: #fff; }
   .opt.bad { border-color: var(--bad); background: var(--bad-bg); }
@@ -153,6 +159,11 @@
   /* Results */
   .res-head { text-align: center; padding: 26px 0 8px; }
   .res-title { color: var(--muted); font-size: 15px; }
+  .res-title.pass, .res-title.fail { font-size: 26px; font-weight: 800; line-height: 1.2; }
+  .res-title.pass { color: var(--ok); } .res-title.fail { color: var(--bad); }
+  .cheer { font-size: 34px; font-weight: 800; line-height: 1.2; margin-bottom: 4px; }
+  .confetti { position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }
+  .confetti i { position: absolute; top: -20px; width: 9px; height: 15px; border-radius: 2px; }
   .res-big { font-size: 56px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin-top: 6px; font-variant-numeric: tabular-nums; }
   .res-big small { font-size: 26px; color: var(--muted); font-weight: 600; }
   .res-pct { font-size: 18px; font-weight: 650; margin-top: 4px; }
@@ -176,6 +187,11 @@
     <h1>Тест по грузинскому языку</h1>
     <p>200 вопросов для экзамена на гражданство. Работает без интернета.</p>
   </div>
+
+  <button class="tile exam" id="examBtn">
+    <span class="num">10</span>
+    <span class="txt"><span class="t1">Экзамен</span><span class="t2">10 вопросов, нужно 7 правильных</span><span class="t2" id="examInfo"></span></span>
+  </button>
 
   <div id="resumeBox"></div>
 
@@ -233,6 +249,7 @@
 <!-- Итог -->
 <main id="result" class="wrap hidden">
   <div class="res-head">
+    <div class="cheer hidden" id="cheer" lang="ka">გილოცავთ! 🎉</div>
     <div class="res-title" id="resTitle"></div>
     <div class="res-big" id="resBig"></div>
     <div class="res-pct" id="resPct"></div>
@@ -241,6 +258,7 @@
     <div class="a"><b id="resOk"></b>верно</div>
     <div class="b"><b id="resBad"></b>неверно</div>
   </div>
+  <button class="primary hidden" id="examAgain"></button>
   <button class="primary" id="retryWrong">Повторить ошибки</button>
   <button class="secondary" id="toMenu">В меню</button>
   <div class="section-label" id="mistLabel">Ошибки</div>
@@ -251,7 +269,8 @@
 <script>
 (() => {
   const LETTERS = ['ა', 'ბ', 'გ', 'დ'];
-  const MODE_NAMES = { I: 'Модуль I', II: 'Модуль II', III: 'Модуль III', mix: 'Вперемешку', wrong: 'Работа над ошибками' };
+  const MODE_NAMES = { I: 'Модуль I', II: 'Модуль II', III: 'Модуль III', mix: 'Вперемешку', wrong: 'Работа над ошибками', exam: 'Экзамен' };
+  const PASS = 7; // проходной балл экзамена
   const BLOCKS = [
     ['I.1', 'Пропущенное слово, замена подчёркнутого'],
     ['I.2', 'Закончить предложение, пропуск'],
@@ -274,6 +293,8 @@
   try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { store = {}; }
   store.wrong ??= []; store.session ??= null;
   store.mixed ??= true; store.picked ??= [];
+  // used — вопросы прошлых экзаменов по блокам, чтобы не повторялись, пока не пройден весь блок
+  store.exam ??= { taken: 0, passed: 0, used: {} };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
 
   // ---------- утилиты ----------
@@ -292,6 +313,7 @@
     $('wrongInfo').innerHTML = w ? `${w} ${plural(w, 'вопрос', 'вопроса', 'вопросов')} с ошибками` : 'Пока ошибок нет';
     $('wrongTile').disabled = !w;
     $('shuffleToggle').checked = store.mixed;
+    $('examInfo').textContent = store.exam.taken ? `Сдано ${store.exam.passed} из ${store.exam.taken}` : '';
     renderBlocks();
 
     const s = store.session, box = $('resumeBox');
@@ -299,7 +321,7 @@
       box.innerHTML = `<div class="section-label">Незаконченный тест</div>
         <button class="tile resume" id="resumeBtn"><span class="num">▶</span>
         <span class="txt"><span class="t1">Продолжить: ${titleOf(s)}</span>
-        <span class="t2">Вопрос ${s.i + 1} из ${s.ids.length} · ✓ ${s.ok} ✗ ${s.bad}</span></span></button>`;
+        <span class="t2">Вопрос ${s.i + 1} из ${s.ids.length}${s.mode === 'exam' ? '' : ` · ✓ ${s.ok} ✗ ${s.bad}`}</span></span></button>`;
       $('resumeBtn').onclick = () => { show('quiz'); renderQuestion(); };
     } else box.innerHTML = '';
     show('home');
@@ -327,11 +349,24 @@
     $('toggleAll').textContent = k === BLOCKS.length ? 'Снять все' : 'Выбрать все';
   }
 
+  // по одному случайному вопросу из каждого блока, блоки вперемешку
+  function examIds() {
+    const used = store.exam.used;
+    return shuffle(BLOCKS.map(([code]) => {
+      const all = [...byN.values()].filter(q => blockOf(q) === code).map(q => q.n);
+      const seen = used[code] || [];
+      let pool = all.filter(n => !seen.includes(n));
+      if (!pool.length) { used[code] = []; pool = all.filter(n => n !== seen.at(-1)); }
+      return shuffle(pool)[0];
+    }));
+  }
+
   function start(mode) {
     const s = store.session;
     if (s && s.i > 0 && s.i < s.ids.length &&
         !confirm(`Незаконченный тест (${titleOf(s)}, ${s.i} из ${s.ids.length}) будет сброшен. Начать новый?`)) return;
     let ids, title;
+    if (mode === 'exam') { ids = examIds(); title = MODE_NAMES.exam; } else
     if (mode === 'wrong') { ids = shuffle(store.wrong); title = MODE_NAMES.wrong; }
     else {
       const picked = BLOCKS.map(b => b[0]).filter(c => store.picked.includes(c));
@@ -349,6 +384,8 @@
     const s = store.session, q = byN.get(s.ids[s.i]);
     $('count').textContent = `${s.i + 1} / ${s.ids.length}`;
     $('sOk').textContent = `✓ ${s.ok}`; $('sBad').textContent = `✗ ${s.bad}`;
+    const exam = s.mode === 'exam';
+    $('sOk').parentElement.classList.toggle('hidden', exam);
     $('prog').style.width = `${(s.i / s.ids.length) * 100}%`;
     $('qcode').textContent = `Вопрос ${q.code}`;
     $('qtext').innerHTML = rich(q.q);
@@ -358,6 +395,7 @@
       `<button class="opt" data-k="${k}"><span class="l">${LETTERS[k]}</span><span class="v">${rich(o)}</span></button>`).join('');
     $('dock').classList.remove('show');
     window.scrollTo(0, 0);
+    if (exam) { if (s.picks[q.n] !== undefined) paintPick(s.picks[q.n]); return; }
     // если вышли из приложения сразу после ответа — показываем ответ снова
     if (s.answered) paintAnswer(q, s.picks[q.n]);
   }
@@ -366,6 +404,8 @@
     const s = store.session;
     if (s.answered) return;
     const q = byN.get(s.ids[s.i]);
+    // на экзамене ответ только запоминаем: его можно поменять до «Далее»
+    if (s.mode === 'exam') { s.picks[q.n] = k; save(); paintPick(k); return; }
     const right = k === q.a;
     s.answered = true; s.picks[q.n] = k;
     if (right) { s.ok++; store.wrong = store.wrong.filter(n => n !== q.n); }
@@ -373,6 +413,18 @@
     save();
     $('sOk').textContent = `✓ ${s.ok}`; $('sBad').textContent = `✗ ${s.bad}`;
     paintAnswer(q, k);
+  }
+
+  function paintPick(k) {
+    const s = store.session;
+    for (const b of $('opts').children) {
+      b.classList.toggle('sel', +b.dataset.k === k);
+      b.setAttribute('aria-pressed', +b.dataset.k === k);
+    }
+    $('verdict').className = 'verdict hidden';
+    $('hint').classList.add('hidden');
+    $('nextBtn').textContent = s.i + 1 < s.ids.length ? 'Далее →' : 'Завершить экзамен';
+    openDock();
   }
 
   function paintAnswer(q, k) {
@@ -390,6 +442,10 @@
     $('hint').classList.toggle('hidden', right);
     const s = store.session;
     $('nextBtn').textContent = s.i + 1 < s.ids.length ? 'Следующий вопрос →' : 'Показать итог';
+    openDock();
+  }
+
+  function openDock() {
     $('dock').classList.add('show');
     // чтобы панель снизу не закрывала варианты
     document.querySelector('#quiz').style.paddingBottom = ($('dock').offsetHeight + 24) + 'px';
@@ -397,9 +453,42 @@
 
   function next() {
     const s = store.session;
-    s.i++; s.answered = false; save();
+    s.i++; s.answered = false;
+    if (s.mode === 'exam' && s.i === s.ids.length) gradeExam(s);
+    save();
     if (s.i < s.ids.length) renderQuestion();
     else finish();
+  }
+
+  // счёт и ошибки экзамена записываем только в конце, чтобы меню не подсказывало раньше времени
+  function gradeExam(s) {
+    const { used } = store.exam;
+    for (const n of s.ids) {
+      const q = byN.get(n);
+      (used[blockOf(q)] ??= []).push(n);
+      store.wrong = store.wrong.filter(w => w !== n);
+      if (s.picks[n] === q.a) s.ok++; else { s.bad++; store.wrong.push(n); }
+    }
+    store.exam.taken++;
+    if (s.ok >= PASS) store.exam.passed++;
+  }
+
+  function confetti() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const box = document.createElement('div'), colors = ['#d84a5c', '#f2b632', '#3aa76d', '#4a8fd8'];
+    box.className = 'confetti';
+    for (let i = 0; i < 90; i++) {
+      const p = document.createElement('i'), rnd = Math.random;
+      p.style.left = rnd() * 100 + '%';
+      p.style.background = colors[i % colors.length];
+      box.append(p);
+      p.animate([
+        { transform: 'none' },
+        { transform: `translate(${rnd() * 160 - 80}px, ${innerHeight + 60}px) rotate(${rnd() * 1440 - 720}deg)` },
+      ], { duration: 1800 + rnd() * 1600, delay: rnd() * 500, easing: 'cubic-bezier(.2,.5,.6,1)', fill: 'forwards' });
+    }
+    document.body.append(box);
+    setTimeout(() => box.remove(), 4000);
   }
 
   // ---------- итог ----------
@@ -409,6 +498,17 @@
     $('resTitle').textContent = `${titleOf(s)} — итог`;
     $('resBig').innerHTML = `${s.ok}<small> из ${total}</small>`;
     $('resPct').textContent = `${pct}% правильных` + (pct === 100 ? ' — идеально!' : pct >= 80 ? ' — отлично!' : pct >= 60 ? ' — хорошо' : ' — нужно повторить');
+    const exam = s.mode === 'exam', passed = exam && s.ok >= PASS;
+    $('cheer').classList.toggle('hidden', !passed);
+    $('resTitle').className = 'res-title' + (exam ? (passed ? ' pass' : ' fail') : '');
+    $('examAgain').classList.toggle('hidden', !exam);
+    $('retryWrong').className = exam ? 'secondary' : 'primary';
+    if (exam) {
+      $('resTitle').textContent = passed ? 'Поздравляем, экзамен сдан!' : 'Экзамен не сдан';
+      $('resPct').textContent = !passed ? `До проходного балла не хватило ${PASS - s.ok}`
+        : s.bad ? `Проходной балл: ${PASS}` : 'Без единой ошибки!';
+      $('examAgain').textContent = passed ? 'Пройти ещё раз' : 'Следующий экзамен';
+    }
     $('resOk').textContent = s.ok; $('resBad').textContent = s.bad;
 
     const missed = s.ids.filter(n => s.picks[n] !== undefined && s.picks[n] !== byN.get(n).a);
@@ -427,10 +527,12 @@
     };
     save();
     show('result');
+    if (passed) confetti();
   }
 
   // ---------- события ----------
   document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => start(b.dataset.mode));
+  $('examBtn').onclick = $('examAgain').onclick = () => start('exam');
   $('goBtn').onclick = () => start('blocks');
   $('blocks').addEventListener('change', e => {
     store.picked = [...$('blocks').querySelectorAll('input:checked')].map(i => i.value); save(); updateGo();
@@ -444,8 +546,8 @@
   $('toMenu').onclick = renderHome;
   $('shuffleToggle').onchange = e => { store.mixed = e.target.checked; save(); };
   $('resetAll').onclick = () => {
-    if (confirm('Удалить список ошибок и незаконченный тест?')) {
-      store = { wrong: [], mixed: store.mixed, picked: store.picked, session: null }; save(); renderHome();
+    if (confirm('Удалить список ошибок, счёт экзаменов и незаконченный тест?')) {
+      store = { wrong: [], mixed: store.mixed, picked: store.picked, session: null, exam: { taken: 0, passed: 0, used: {} } }; save(); renderHome();
     }
   };
 
